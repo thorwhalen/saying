@@ -208,10 +208,14 @@ def _extract_gz(gz_file, extract_to_file=None):
     import shutil
 
     extract_to_file = extract_to_file or without_extension(gz_file)
+    partial_file = extract_to_file + ".part"  # renamed once complete
     try:
-        with gzip.open(gz_file, "rb") as f_in, open(extract_to_file, "wb") as f_out:
+        with gzip.open(gz_file, "rb") as f_in, open(partial_file, "wb") as f_out:
             shutil.copyfileobj(f_in, f_out)
-    except OSError as e:
+        os.replace(partial_file, extract_to_file)
+    except (OSError, EOFError) as e:  # EOFError: a truncated download
+        if os.path.exists(partial_file):
+            os.remove(partial_file)
         raise OSError(
             f"Error extracting {gz_file} to {extract_to_file}. Try downloading again."
         ) from e
@@ -223,7 +227,9 @@ _EXTRACTORS = {".bz2": extract_bz2, ".gz": _extract_gz}
 
 
 def download_and_extract(url, filename, *, verbose=True):
-    ext = extension_of(url)
+    from urllib.parse import urlparse
+
+    ext = extension_of(urlparse(url).path).lower()
     if not os.path.isfile(filename):
         bz_file = filename + ext
         if not os.path.isfile(bz_file):

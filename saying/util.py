@@ -203,6 +203,25 @@ def extract_bz2(bz_file, extract_to_file=None, *, rm_bz2_after_extraction=True):
     return extract_to_file
 
 
+def _extract_gz(gz_file, extract_to_file=None):
+    import gzip
+    import shutil
+
+    extract_to_file = extract_to_file or without_extension(gz_file)
+    try:
+        with gzip.open(gz_file, "rb") as f_in, open(extract_to_file, "wb") as f_out:
+            shutil.copyfileobj(f_in, f_out)
+    except OSError as e:
+        raise OSError(
+            f"Error extracting {gz_file} to {extract_to_file}. Try downloading again."
+        ) from e
+    return extract_to_file
+
+
+# How download_and_extract decompresses, by the url's extension (bz2 otherwise)
+_EXTRACTORS = {".bz2": extract_bz2, ".gz": _extract_gz}
+
+
 def download_and_extract(url, filename, *, verbose=True):
     ext = extension_of(url)
     if not os.path.isfile(filename):
@@ -211,6 +230,6 @@ def download_and_extract(url, filename, *, verbose=True):
             download_bz2(url, bz_file)
         else:
             clog(verbose, f"File {bz_file} already exists. Skipping download.")
-        filename = extract_bz2(bz_file)
+        filename = _EXTRACTORS.get(ext, extract_bz2)(bz_file)
     else:
         clog(verbose, f"File {filename} already exists. Skipping download.")

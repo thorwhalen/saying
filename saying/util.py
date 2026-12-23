@@ -241,14 +241,42 @@ def extract_bz2(bz_file, extract_to_file=None, *, rm_bz2_after_extraction=True):
     return extract_to_file
 
 
+def _extract_gz(gz_file, extract_to_file=None):
+    import gzip
+    import shutil
+    import zlib
+
+    extract_to_file = extract_to_file or without_extension(gz_file)
+    partial_file = extract_to_file + ".part"  # renamed once complete
+    wrote_partial = False
+    try:
+        with gzip.open(gz_file, "rb") as f_in, open(partial_file, "wb") as f_out:
+            wrote_partial = True
+            shutil.copyfileobj(f_in, f_out)
+        os.replace(partial_file, extract_to_file)
+    except (OSError, EOFError, zlib.error) as e:  # bad, truncated or corrupt data
+        if wrote_partial and os.path.isfile(partial_file):
+            os.remove(partial_file)
+        raise OSError(
+            f"Error extracting {gz_file} to {extract_to_file}. Try downloading again."
+        ) from e
+    return extract_to_file
+
+
+# How download_and_extract decompresses, by the url's extension (bz2 otherwise)
+_EXTRACTORS = {".bz2": extract_bz2, ".gz": _extract_gz}
+
+
 def download_and_extract(url, filename, *, verbose=True):
-    ext = extension_of(url)
+    from urllib.parse import urlparse
+
+    ext = extension_of(urlparse(url).path).lower()
     if not os.path.isfile(filename):
         bz_file = filename + ext
         if not os.path.isfile(bz_file):
             download_bz2(url, bz_file)
         else:
             clog(verbose, f"File {bz_file} already exists. Skipping download.")
-        filename = extract_bz2(bz_file)
+        filename = _EXTRACTORS.get(ext, extract_bz2)(bz_file)
     else:
         clog(verbose, f"File {filename} already exists. Skipping download.")

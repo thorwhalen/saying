@@ -75,6 +75,57 @@ def map_fields(field_map: dict[KT, KT], d: dict[KT, VT] = None, *, strict=True):
     return {field_map.get(k, k): v for k, v in d.items()}
 
 
+_SQL_INSERT_RE = re.compile(
+    r"INSERT INTO `[^`]+`.+?VALUES",  # table name, maybe columns, then the rows
+    re.DOTALL,
+)
+
+
+def _sql_value_rows(text: str, start: int = 0):
+    """The rows of one ``VALUES (...),(...);`` list, read from ``start``, each a list
+    of its raw fields.
+
+    Commas, parentheses and semicolons inside a single-quoted value belong to it; a
+    backslash escapes the next character, and ``''`` is a quote inside a value.
+
+    >>> list(_sql_value_rows("(1,'a, b'),(2,'c);d');"))
+    [['1', "'a, b'"], ['2', "'c);d'"]]
+    """
+    depth, in_quote, escaped = 0, False, False
+    field, fields = [], []
+    for char in text[start:]:
+        if in_quote:
+            field.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == "'":
+                in_quote = False
+        elif char == "'" and depth:
+            in_quote = True
+            field.append(char)
+        elif char == "(":
+            if depth:
+                field.append(char)
+            depth += 1
+        elif char == ")" and depth:
+            depth -= 1
+            if depth:
+                field.append(char)
+            else:
+                fields.append("".join(field))
+                yield fields
+                field, fields = [], []
+        elif char == "," and depth == 1:
+            fields.append("".join(field))
+            field = []
+        elif char == ";" and not depth:
+            return
+        elif depth:
+            field.append(char)
+
+
 def extract_sql_data(text, *, bytes_decoder=bytes.decode):
     """
     Extracts data from sql dump text: one ``[field, ...]`` list per row of each
@@ -93,38 +144,24 @@ def extract_sql_data(text, *, bytes_decoder=bytes.decode):
     ... '''
     >>> extract_sql_data(text)
     [['1', "'One'", '1.0'], ['2', "'Two'", '2.0'], ['3', "'Three'", '3.0']]
+
+    Values are split with SQL quoting rules, so a comma, parenthesis or semicolon
+    inside a quoted value stays in it:
+
+    >>> extract_sql_data("INSERT INTO `q` (a,b) VALUES (1,'Veni, vidi, vici');")
+    [['1', "'Veni, vidi, vici'"]]
     """
-    import re
 
     def extract_sql_table_rows(text, *, bytes_decoder=bytes_decoder):
         if isinstance(text, bytes):
             text = bytes_decoder(text)
-        # Find all INSERT INTO statements
-        insert_statements = re.findall(
-            (
-                r"INSERT INTO "
-                r"`[^`]+"  # table name
-                r"`.+?"  # could be nothing, or colmns...
-                r"VALUES.+?\((.*?)\);"  # statement (rows)
-            ),
-            text,
-            re.DOTALL,
-        )
-
-        for statement in insert_statements:
-            # Split the statement into individual records. Rows are separated by
-            # `),(` possibly with surrounding whitespace/newlines (as in a
-            # pretty-printed dump), so allow whitespace around the separator.
-            records = re.split(r"\)\s*,\s*\(", statement)
-            for record in records:
-                # Clean and split the record into fields
-                fields = record.strip().split(",")
+        for match in _SQL_INSERT_RE.finditer(text):
+            for fields in _sql_value_rows(text, match.end()):
                 # Clean up each field (remove surrounding quotes and escape sequences)
-                cleaned_fields = [
+                yield [
                     re.sub(r"(^' | '$)", "", field).replace("\\'", "'").strip()
                     for field in fields
                 ]
-                yield cleaned_fields
 
     return list(extract_sql_table_rows(text, bytes_decoder=bytes_decoder))
 

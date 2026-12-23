@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
+    <script src="../../_static/documentation_options.js?v=282f96c0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.4" />
+  <meta name="docsearch:version" content="0.0.5" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -950,15 +950,43 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">extract_to_file</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_extract_gz</span><span class="p">(</span><span class="n">gz_file</span><span class="p">,</span> <span class="n">extract_to_file</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
+
+    <span class="n">extract_to_file</span> <span class="o">=</span> <span class="n">extract_to_file</span> <span class="ow">or</span> <span class="n">without_extension</span><span class="p">(</span><span class="n">gz_file</span><span class="p">)</span>
+    <span class="n">partial_file</span> <span class="o">=</span> <span class="n">extract_to_file</span> <span class="o">+</span> <span class="s2">".part"</span>  <span class="c1"># renamed once complete</span>
+    <span class="n">wrote_partial</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">gz_file</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f_in</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">partial_file</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f_out</span><span class="p">:</span>
+            <span class="n">wrote_partial</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">shutil</span><span class="o">.</span><span class="n">copyfileobj</span><span class="p">(</span><span class="n">f_in</span><span class="p">,</span> <span class="n">f_out</span><span class="p">)</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">partial_file</span><span class="p">,</span> <span class="n">extract_to_file</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">EOFError</span><span class="p">,</span> <span class="n">zlib</span><span class="o">.</span><span class="n">error</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># bad, truncated or corrupt data</span>
+        <span class="k">if</span> <span class="n">wrote_partial</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">partial_file</span><span class="p">):</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">partial_file</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Error extracting </span><span class="si">{</span><span class="n">gz_file</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">extract_to_file</span><span class="si">}</span><span class="s2">. Try downloading again."</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+    <span class="k">return</span> <span class="n">extract_to_file</span>
+
+
+<span class="c1"># How download_and_extract decompresses, by the url's extension (bz2 otherwise)</span>
+<span class="n">_EXTRACTORS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">".bz2"</span><span class="p">:</span> <span class="n">extract_bz2</span><span class="p">,</span> <span class="s2">".gz"</span><span class="p">:</span> <span class="n">_extract_gz</span><span class="p">}</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">download_and_extract</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-    <span class="n">ext</span> <span class="o">=</span> <span class="n">extension_of</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlparse</span>
+
+    <span class="n">ext</span> <span class="o">=</span> <span class="n">extension_of</span><span class="p">(</span><span class="n">urlparse</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
         <span class="n">bz_file</span> <span class="o">=</span> <span class="n">filename</span> <span class="o">+</span> <span class="n">ext</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">bz_file</span><span class="p">):</span>
             <span class="n">download_bz2</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">bz_file</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">clog</span><span class="p">(</span><span class="n">verbose</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"File </span><span class="si">{</span><span class="n">bz_file</span><span class="si">}</span><span class="s2"> already exists. Skipping download."</span><span class="p">)</span>
-        <span class="n">filename</span> <span class="o">=</span> <span class="n">extract_bz2</span><span class="p">(</span><span class="n">bz_file</span><span class="p">)</span>
+        <span class="n">filename</span> <span class="o">=</span> <span class="n">_EXTRACTORS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ext</span><span class="p">,</span> <span class="n">extract_bz2</span><span class="p">)(</span><span class="n">bz_file</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">clog</span><span class="p">(</span><span class="n">verbose</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"File </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2"> already exists. Skipping download."</span><span class="p">)</span>
 </pre></div>

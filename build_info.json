@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T16:13:40Z",
+  "built_at": "2026-12-23T16:22:22Z",
   "package": {
     "name": "saying",
-    "version": "0.0.4",
+    "version": "0.0.5",
     "display_name": "saying",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "06a3958fff01c1479ee9b98867bfb9d16d85f082",
-    "short_commit": "06a3958",
+    "commit": "038ed522daacebada3cb3f279dfa201dbe3d1027",
+    "short_commit": "038ed52",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/saying",
-    "commit_url": "https://github.com/thorwhalen/saying/commit/06a3958fff01c1479ee9b98867bfb9d16d85f082",
+    "commit_url": "https://github.com/thorwhalen/saying/commit/038ed522daacebada3cb3f279dfa201dbe3d1027",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/saying",
-    "sha": "06a3958fff01c1479ee9b98867bfb9d16d85f082",
+    "sha": "038ed522daacebada3cb3f279dfa201dbe3d1027",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51378405305",
-    "run_url": "https://github.com/thorwhalen/saying/actions/runs/51378405305",
+    "run_id": "51380226764",
+    "run_url": "https://github.com/thorwhalen/saying/actions/runs/51380226764",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.4",
+    "latest": "0.0.5",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/saying && cd saying\ngit checkout 06a3958fff01c1479ee9b98867bfb9d16d85f082\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/saying && cd saying\ngit checkout 038ed522daacebada3cb3f279dfa201dbe3d1027\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

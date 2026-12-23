@@ -11,7 +11,7 @@
 - [saying.prep](_autosummary/saying.prep.html.md): Data Preperation
 - [saying.util](_autosummary/saying.util.html.md): Utils for saying package.
 - [saying.wikimedia](_autosummary/saying.wikimedia.html.md): Get quotes data etc.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 16:13 UTC from commit 06a3958 on branch main, for saying ...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 16:22 UTC from commit 038ed52 on branch main, for saying ...
 
 ## Optional
 

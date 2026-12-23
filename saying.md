@@ -1,4 +1,4 @@
-> built 2026-12-23 16:13 UTC from 06a3958 (main) · saying 0.0.4. Details: build_info.json
+> built 2026-12-23 16:22 UTC from 038ed52 (main) · saying 0.0.5. Details: build_info.json
 
 # index.html.md
 
@@ -171,7 +171,7 @@ Note the relative filepath has, at the time of writing this, the format
 
 # About this build
 
-This documentation was built on **2026-12-23 16:13 UTC** from commit 06a3958 on branch main, for **saying 0.0.4** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:22 UTC** from commit 038ed52 on branch main, for **saying 0.0.5** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -180,7 +180,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 06a3958fff01c1479ee9b98867bfb9d16d85f082 |
+| Commit              | 038ed522daacebada3cb3f279dfa201dbe3d1027 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -191,9 +191,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/saying                                                             |
-| Run          | 51378405305                                                                   |
+| Run          | 51380226764                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 06a3958fff01c1479ee9b98867bfb9d16d85f082 (in the history of the built commit) |
+| Event commit | 038ed522daacebada3cb3f279dfa201dbe3d1027 (in the history of the built commit) |
 
 ## Tools
 
@@ -218,13 +218,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.4, the same as the documented version.
+Latest release: 0.0.5, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/saying && cd saying
-git checkout 06a3958fff01c1479ee9b98867bfb9d16d85f082
+git checkout 038ed522daacebada3cb3f279dfa201dbe3d1027
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

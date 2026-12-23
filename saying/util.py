@@ -81,21 +81,23 @@ _SQL_INSERT_RE = re.compile(
 )
 
 
-def _sql_value_rows(text: str, start: int = 0):
-    """The rows of one ``VALUES (...),(...);`` list, read from ``start``, each a list
-    of its raw fields.
+def _sql_value_rows(text: str, start: int = 0) -> tuple[list[list[str]], int]:
+    """The rows of one ``VALUES (...),(...);`` list read from ``start``, each a list
+    of its raw fields, and the offset just past where reading stopped (the
+    statement's ``;``, or the end of the text).
 
     Commas, parentheses and semicolons inside a single-quoted value belong to it; a
     backslash escapes the next character, and ``''`` is a quote inside a value.
 
-    >>> list(_sql_value_rows("(1,'a, b'),(2,'c);d');"))
-    [['1', "'a, b'"], ['2', "'c);d'"]]
+    >>> _sql_value_rows("(1,'a, b'),(2,'c);d'); next")
+    ([['1', "'a, b'"], ['2', "'c);d'"]], 22)
     """
+    rows, fields, field_start = [], [], None
     depth, in_quote, escaped = 0, False, False
-    field, fields = [], []
-    for char in text[start:]:
+    i, n = start, len(text)
+    while i < n:
+        char = text[i]
         if in_quote:
-            field.append(char)
             if escaped:
                 escaped = False
             elif char == "\\":
@@ -104,26 +106,23 @@ def _sql_value_rows(text: str, start: int = 0):
                 in_quote = False
         elif char == "'" and depth:
             in_quote = True
-            field.append(char)
         elif char == "(":
-            if depth:
-                field.append(char)
             depth += 1
+            if depth == 1:
+                field_start = i + 1
         elif char == ")" and depth:
             depth -= 1
-            if depth:
-                field.append(char)
-            else:
-                fields.append("".join(field))
-                yield fields
-                field, fields = [], []
+            if not depth:
+                fields.append(text[field_start:i])
+                rows.append(fields)
+                fields = []
         elif char == "," and depth == 1:
-            fields.append("".join(field))
-            field = []
+            fields.append(text[field_start:i])
+            field_start = i + 1
         elif char == ";" and not depth:
-            return
-        elif depth:
-            field.append(char)
+            return rows, i + 1
+        i += 1
+    return rows, n
 
 
 def extract_sql_data(text, *, bytes_decoder=bytes.decode):
@@ -155,8 +154,10 @@ def extract_sql_data(text, *, bytes_decoder=bytes.decode):
     def extract_sql_table_rows(text, *, bytes_decoder=bytes_decoder):
         if isinstance(text, bytes):
             text = bytes_decoder(text)
-        for match in _SQL_INSERT_RE.finditer(text):
-            for fields in _sql_value_rows(text, match.end()):
+        position = 0
+        while match := _SQL_INSERT_RE.search(text, position):
+            rows, position = _sql_value_rows(text, match.end())
+            for fields in rows:
                 # Clean up each field (remove surrounding quotes and escape sequences)
                 yield [
                     re.sub(r"(^' | '$)", "", field).replace("\\'", "'").strip()

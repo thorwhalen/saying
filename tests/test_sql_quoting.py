@@ -26,3 +26,16 @@ def test_escaped_quotes_do_not_end_a_value():
         ["1", "'It's, well, fine'"],
         ["2", "'Don''t, ok'"],
     ]
+
+
+def test_one_insert_per_row_and_a_truncated_last_statement():
+    text = (
+        "INSERT INTO `q` VALUES (1,'a, b');\n"
+        "INSERT INTO `q` VALUES (2,'INSERT INTO `z` VALUES (9,9)');\n"
+        "INSERT INTO `q` VALUES (3,'c'),(4,'d"
+    )
+    assert extract_sql_data(text) == [
+        ["1", "'a, b'"],
+        ["2", "'INSERT INTO `z` VALUES (9,9)'"],
+        ["3", "'c'"],
+    ]

@@ -45,3 +45,26 @@ def test_the_extension_comes_from_the_url_path(tmp_path, monkeypatch):
     target = tmp_path / "w.sql"
     util.download_and_extract("http://x/w.sql.GZ?download=1", str(target), verbose=False)
     assert target.read_bytes() == b"ok\n"
+
+
+def test_corrupt_gz_data_says_so_and_leaves_no_part_file(tmp_path, monkeypatch):
+    import pytest
+
+    data = bytearray(gzip.compress(b"some text " * 200))
+    for i in range(20, 40):
+        data[i] ^= 0xFF
+    _serve(monkeypatch, bytes(data))
+    target = tmp_path / "c.sql"
+    with pytest.raises(OSError, match="Try downloading again"):
+        util.download_and_extract("http://x/c.sql.gz", str(target), verbose=False)
+    assert not target.exists() and not (tmp_path / "c.sql.part").exists()
+
+
+def test_a_part_file_it_did_not_write_is_left_alone(tmp_path):
+    import pytest
+
+    keep = tmp_path / "k.sql.part"
+    keep.write_text("mine")
+    with pytest.raises(OSError, match="Try downloading again"):
+        util._extract_gz(str(tmp_path / "k.sql.gz"))  # no such archive
+    assert keep.read_text() == "mine"

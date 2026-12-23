@@ -206,15 +206,18 @@ def extract_bz2(bz_file, extract_to_file=None, *, rm_bz2_after_extraction=True):
 def _extract_gz(gz_file, extract_to_file=None):
     import gzip
     import shutil
+    import zlib
 
     extract_to_file = extract_to_file or without_extension(gz_file)
     partial_file = extract_to_file + ".part"  # renamed once complete
+    wrote_partial = False
     try:
         with gzip.open(gz_file, "rb") as f_in, open(partial_file, "wb") as f_out:
+            wrote_partial = True
             shutil.copyfileobj(f_in, f_out)
         os.replace(partial_file, extract_to_file)
-    except (OSError, EOFError) as e:  # EOFError: a truncated download
-        if os.path.exists(partial_file):
+    except (OSError, EOFError, zlib.error) as e:  # bad, truncated or corrupt data
+        if wrote_partial and os.path.isfile(partial_file):
             os.remove(partial_file)
         raise OSError(
             f"Error extracting {gz_file} to {extract_to_file}. Try downloading again."

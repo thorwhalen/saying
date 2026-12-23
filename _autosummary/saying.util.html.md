@@ -54,6 +54,14 @@ across lines (as MySQL dumps often are):
 [['1', "'One'", '1.0'], ['2', "'Two'", '2.0'], ['3', "'Three'", '3.0']]
 ```
 
+Values are split with SQL quoting rules, so a comma, parenthesis or semicolon
+inside a quoted value stays in it:
+
+```pycon
+>>> extract_sql_data("INSERT INTO `q` (a,b) VALUES (1,'Veni, vidi, vici');")
+[['1', "'Veni, vidi, vici'"]]
+```
+
 ### saying.util.hash_text(text)
 
 Return a hash of the text, ignoring punctuation and capitalization.

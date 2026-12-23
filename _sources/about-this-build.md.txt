@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-11-22 20:47 UTC** from commit <a href="https://github.com/thorwhalen/saying/commit/b6ab9ed084f4c33a32cebb6df84ba6370ebda314"><code>b6ab9ed</code></a> on branch <code>main</code>, for **saying 0.0.4** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 16:13 UTC** from commit <a href="https://github.com/thorwhalen/saying/commit/06a3958fff01c1479ee9b98867bfb9d16d85f082"><code>06a3958</code></a> on branch <code>main</code>, for **saying 0.0.4** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/saying/commit/b6ab9ed084f4c33a32cebb6df84ba6370ebda314"><code>b6ab9ed084f4c33a32cebb6df84ba6370ebda314</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/saying/commit/06a3958fff01c1479ee9b98867bfb9d16d85f082"><code>06a3958fff01c1479ee9b98867bfb9d16d85f082</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,15 +26,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/saying</code> |
-| Run | <a href="https://github.com/thorwhalen/saying/actions/runs/45068248513">45068248513</a> |
+| Run | <a href="https://github.com/thorwhalen/saying/actions/runs/51378405305">51378405305</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>b6ab9ed084f4c33a32cebb6df84ba6370ebda314</code> (in the history of the built commit) |
+| Event commit | <code>06a3958fff01c1479ee9b98867bfb9d16d85f082</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.23 |
+| epythet | 0.2.28 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -59,8 +59,8 @@ Latest release: <a href="https://pypi.org/project/saying/0.0.4/">0.0.4</a>, the 
 
 ```bash
 git clone https://github.com/thorwhalen/saying && cd saying
-git checkout b6ab9ed084f4c33a32cebb6df84ba6370ebda314
-pip install "epythet==0.2.23"
+git checkout 06a3958fff01c1479ee9b98867bfb9d16d85f082
+pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

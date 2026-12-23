@@ -2,7 +2,6 @@
 
 > AI-enabled quotes search
 
-
 ## Pages in this subsection
 
 - [saying](saying.html.md): AI tools for quotes and sayings.

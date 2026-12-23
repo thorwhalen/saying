@@ -8,7 +8,7 @@ Get quotes data etc.
 |-----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
 | [`parse_wikimedia_xml`](#saying.wikimedia.parse_wikimedia_xml)(file_path)                     | Parse (author, quote_text) pairs from xml file.                      |
 
-### saying.wikimedia.download_and_process_wiki_data(languages='en', data_dir='/home/runner/.config/saying/wikimedia', , date='20231201', datedbpedia2='2022.12.01', verbose=True)
+### saying.wikimedia.download_and_process_wiki_data(languages='en', data_dir='/home/runner/.config/saying/wikimedia', `*`, date='20231201', datedbpedia2='2022.12.01', verbose=True)
 
 Downloads and processes quotation data from wikimedia and dbpedia.
 

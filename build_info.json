@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-22T20:47:04Z",
+  "built_at": "2026-12-23T16:13:40Z",
   "package": {
     "name": "saying",
     "version": "0.0.4",
@@ -9,28 +9,28 @@
   },
   "git": {
     "available": true,
-    "commit": "b6ab9ed084f4c33a32cebb6df84ba6370ebda314",
-    "short_commit": "b6ab9ed",
+    "commit": "06a3958fff01c1479ee9b98867bfb9d16d85f082",
+    "short_commit": "06a3958",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/saying",
-    "commit_url": "https://github.com/thorwhalen/saying/commit/b6ab9ed084f4c33a32cebb6df84ba6370ebda314",
+    "commit_url": "https://github.com/thorwhalen/saying/commit/06a3958fff01c1479ee9b98867bfb9d16d85f082",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/saying",
-    "sha": "b6ab9ed084f4c33a32cebb6df84ba6370ebda314",
+    "sha": "06a3958fff01c1479ee9b98867bfb9d16d85f082",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "45068248513",
-    "run_url": "https://github.com/thorwhalen/saying/actions/runs/45068248513",
+    "run_id": "51378405305",
+    "run_url": "https://github.com/thorwhalen/saying/actions/runs/51378405305",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.23",
+    "epythet": "0.2.28",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -64,7 +64,7 @@
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/saying && cd saying\ngit checkout b6ab9ed084f4c33a32cebb6df84ba6370ebda314\npip install \"epythet==0.2.23\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/saying && cd saying\ngit checkout 06a3958fff01c1479ee9b98867bfb9d16d85f082\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
